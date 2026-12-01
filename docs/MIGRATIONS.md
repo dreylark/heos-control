@@ -5,9 +5,9 @@ use native pgx; the pgx database/sql adapter is confined to migration execution.
 Ordinary service startup checks compatibility and recovers the journal but
 performs no DDL.
 
-PostgreSQL 18 is the local test baseline; Compose pins 18.6. Other major versions
-are not covered by those checks. Runtime enforces schema compatibility rather
-than a hard-coded PostgreSQL major.
+Qualification requires PostgreSQL 18 or newer. Compose pins the disposable
+database image. Runtime enforces schema compatibility rather than a hard-coded
+PostgreSQL major.
 
 ## Provisioning and execution
 

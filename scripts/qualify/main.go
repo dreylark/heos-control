@@ -250,6 +250,15 @@ func (h *harness) measure(phase string, duration time.Duration) (measurement, er
 	return m, nil
 }
 
+func requirePostgreSQL(version string) error {
+	majorText, rest, found := strings.Cut(strings.TrimSpace(version), ".")
+	major, err := strconv.Atoi(majorText)
+	if !found || err != nil || rest == "" || rest[0] < '0' || rest[0] > '9' || major < 18 {
+		return errors.New("qualification requires PostgreSQL 18 or newer")
+	}
+	return nil
+}
+
 func run() error {
 	fmt.Println("Qualification: validate disposable PostgreSQL and prepare the synthetic TLS device")
 	if runtime.GOOS != "linux" {
@@ -276,8 +285,8 @@ func run() error {
 	if err := docker(nil, &databaseVersion, "psql", "-U", "postgres", "-d", "heos_test", "-Atc", "SHOW server_version"); err != nil {
 		return err
 	}
-	if !strings.HasPrefix(databaseVersion.String(), "18.") {
-		return errors.New("qualification requires PostgreSQL 18")
+	if err := requirePostgreSQL(databaseVersion.String()); err != nil {
+		return err
 	}
 	fmt.Println("Qualification: reset the dedicated heos_test schema and run migrations")
 	if err := docker(nil, io.Discard, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "heos_test", "-c", "DROP SCHEMA IF EXISTS heos CASCADE; CREATE SCHEMA heos AUTHORIZATION heos_owner; GRANT USAGE ON SCHEMA heos TO heos_runtime; ALTER DEFAULT PRIVILEGES FOR ROLE heos_owner IN SCHEMA heos GRANT SELECT ON TABLES TO heos_runtime;"); err != nil {
