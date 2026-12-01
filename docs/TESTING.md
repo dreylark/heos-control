@@ -50,7 +50,8 @@ make integration
 `db-up` first runs `dev-init`, which creates ignored development credentials and
 TLS files under `.local`, then starts the Compose PostgreSQL service. It retains
 existing initialized credentials; do not create `.local` yourself for build
-outputs. Compose uses PostgreSQL 18.6, with a loopback host port of 15432.
+outputs. Compose pins the disposable PostgreSQL image and publishes it on
+loopback port 15432. Qualification accepts major version 18 and newer.
 
 Integration tests require explicit owner/runtime configs and reject nonlocal
 targets or databases other than `heos_test`. They reset its application schema.
